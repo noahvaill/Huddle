@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -153,6 +154,25 @@ public class AccountService {
     /** Whether this user has an active session on any device, for steps like "Alice Chen" is logged in to Huddle. */
     public boolean isLoggedIn(User user) {
         return sessionsByDevice.values().stream().anyMatch(s -> s.user().equals(user));
+    }
+
+    /**
+     * The active sessions of this user, by device, in the order they were started (ID012, TID032); empty if the user
+     * has no active session or is null. The map is unmodifiable and does not change when sessions start or end later.
+     */
+    public Map<String, Session> getActiveSessions(User user) {
+        Map<String, Session> sessions = new LinkedHashMap<>();
+        for (Map.Entry<String, Session> entry : sessionsByDevice.entrySet()) {
+            if (entry.getValue().user().equals(user)) {
+                sessions.put(entry.getKey(), entry.getValue());
+            }
+        }
+        return Collections.unmodifiableMap(sessions);
+    }
+
+    /** The devices on which this user has an active session, in the order they were started (ID012, TID032). */
+    public List<String> getActiveDevices(User user) {
+        return List.copyOf(getActiveSessions(user).keySet());
     }
 
     /** Whether this user has the active session on this device. */
